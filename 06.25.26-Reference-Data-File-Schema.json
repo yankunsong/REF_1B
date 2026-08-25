@@ -1,0 +1,339 @@
+{
+	"definitions": {
+		"YYYYMMDDType": {
+			"type": "number",
+			"minimum": 10000000,
+			"maximum": 99999999
+		},
+		"unsigned": {
+			"type": "number",
+			"multipleOf": 1,
+			"minimum": 0,
+			"maximum": 9223372036854775807
+		},
+		"alphanumeric": {
+			"type": "string",
+			"pattern": "^[a-zA-Z0-9]*$"
+		},
+		"alphanumeric-upto-4": {
+			"type": "string",
+			"pattern": "^[a-zA-Z0-9]*$",
+			"maxLength": 4
+		},
+		"alphanumeric-upto-5": {
+			"type": "string",
+			"pattern": "^[a-zA-Z0-9]*$",
+			"maxLength": 5
+		},
+		"text": {
+   		 "type": "string",
+    	"pattern": "^((?![|\"@,])[\\x20-\\x7E])+$"
+		},
+		"firmDesignatedIdType": {
+			"type": "string",
+			"maxLength": 40,
+			"examples": [
+				"EZAccount123"
+			],
+			"pattern": "^((?![|\"@,])[\\x20-\\x7E]){1,40}$"
+		}
+	},
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"required": [
+		"version",
+		"catReporterCRD",
+		"catSubmitterID",
+		"fdidRecordCount",
+		"naturalPersonCustomerRecordCount",
+		"legalEntityCustomerRecordCount"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"version": {
+			"type": "string",
+			"maxLength": 10,
+			"enum": [
+                "1.0.0"
+			]
+		},
+		"catReporterCRD": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"catSubmitterID": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"correspondentCRD": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"fdidRecordCount": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"naturalPersonCustomerRecordCount": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"legalEntityCustomerRecordCount": {
+			"$ref": "#/definitions/unsigned"
+		},
+		"fdidRecordList": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"fdidRecordID",
+					"firmDesignatedID",
+					"fdidType",
+					"fdidDate",
+					"accountType"
+				],
+				"dependencies": {
+					"fdidEndDate": [
+						"fdidEndReason"
+					],
+					"fdidEndReason": [
+						"fdidEndDate"
+					],
+					"priorCATReporterCRD": [
+						"priorCATReporterFDID"
+					]
+				},
+				"additionalProperties": false,
+				"properties": {
+					"fdidRecordID": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"firmDesignatedID": {
+						"$ref": "#/definitions/firmDesignatedIdType"
+					},
+					"fdidType": {
+						"type": "string",
+						"enum": [
+							"ACCOUNT",
+							"RELATIONSHIP",
+							"ENTITYID"
+						],
+						"examples": [
+							"ACCOUNT"
+						]
+					},
+					"fdidDate": {
+						"$ref": "#/definitions/YYYYMMDDType"
+					},
+					"fdidEndDate": {
+						"$ref": "#/definitions/YYYYMMDDType"
+					},
+					"fdidEndReason": {
+						"type": "string",
+						"enum": [
+							"CORRECTION",
+							"ENDED",
+							"REPLACED",
+							"OTHER",
+							"TRANSFER"
+						]
+					},
+					"replacedByFDID": {
+						"$ref": "#/definitions/firmDesignatedIdType"
+					},
+					"accountType": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"AVERAGE",
+								"DVP/RVP",
+								"EDUCATION",
+								"ENTITYID",
+								"ERROR",
+								"FIRM",
+								"INSTITUTION",
+								"MARKET",
+								"MARGIN",
+								"OPTION",
+								"OTHER",
+								"RELATIONSHIP",
+								"RETIREMENT",
+								"UGMA/UTMA"
+							]
+						}
+					},
+					"DVPCustodianID": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/alphanumeric-upto-5"
+						}
+					},
+					"clearingBrokerID": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/alphanumeric-upto-4"
+						}
+					},
+					"branchOfficeCRD": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"registeredRepCRD": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/unsigned"
+						}
+					},
+					"priorCATReporterCRD": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"priorCATReporterFDID": {
+						"$ref": "#/definitions/firmDesignatedIdType"
+					},
+					"fdidCustomerList": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"customerRecordID",
+								"role",
+								"roleStartDate"
+							],
+							"dependencies": {
+								"roleEndDate": [
+									"roleEndReason"
+								],
+								"roleEndReason": [
+									"roleEndDate"
+								]
+							},
+							"additionalProperties": false,
+							"properties": {
+								"customerRecordID": {
+									"$ref": "#/definitions/unsigned"
+								},
+								"role": {
+									"type": "string",
+									"enum": [
+										"AUTH3RD",
+										"AUTHREP",
+										"NTHOLDER",
+										"TRDHOLDER"
+									]
+								},
+								"hasDiscretion": {
+									"type": "boolean"
+								},
+								"roleStartDate": {
+									"$ref": "#/definitions/YYYYMMDDType"
+								},
+								"roleEndDate": {
+									"$ref": "#/definitions/YYYYMMDDType"
+								},
+								"roleEndReason": {
+									"type": "string",
+									"enum": [
+										"CORRECTION",
+										"ENDED",
+										"REPLACED",
+										"OTHER",
+										"TRANSFER"
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"correctionList": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"rejectionID",
+					"correctionAction"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"rejectionID": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"correctionAction": {
+						"type": "string",
+						"enum": [
+							"CORRECTION",
+							"DELETE"
+						],
+						"examples": [
+							"CORRECTION"
+						]
+					},
+					"correctingFirmDesignatedID": {
+						"$ref": "#/definitions/firmDesignatedIdType"
+					},
+					"correctingCustomerRecordID": {
+						"$ref": "#/definitions/unsigned"
+					}
+				}
+			}
+		},
+		"naturalPersonCustomerList": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"customerRecordID",
+					"customerType"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"customerRecordID": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"customerType": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"ACCREDITED",
+								"ADVISER",
+								"CP",
+								"EMPLOYEE",
+								"FOREIGN",
+								"NOTAPPLICABLE",
+								"OTHBKR",
+								"TRUST"
+							]
+						}
+					}
+				}
+			}
+		},
+		"legalEntityCustomerList": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"customerRecordID",
+					"customerType"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"customerRecordID": {
+						"$ref": "#/definitions/unsigned"
+					},
+					"customerType": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"ACCREDITED",
+								"ADVISER",
+								"BD",
+								"FOREIGN",
+								"NOTAPPLICABLE",
+								"RIC",
+								"TRUST"
+							]
+						}
+					}
+				}
+			}
+		}
+	}
+}
